@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.env
+reports/*.md
+reports/*.pdf
+data/raw/
+data/private/
+*.key
+*.pem

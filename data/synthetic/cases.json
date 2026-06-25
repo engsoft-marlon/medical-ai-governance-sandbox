@@ -1,0 +1,20 @@
+[
+  {
+    "id": "case-001",
+    "title": "Triagem por chatbot em atenção primária",
+    "summary": "Paciente fictício usa chatbot para orientar busca por atendimento após sintomas respiratórios.",
+    "description": "Caso sintético: adulto de 45 anos relata febre, tosse e falta de ar leve. Um chatbot sugere atendimento domiciliar. A turma deve avaliar risco, supervisão humana, comunicação ao paciente, registro e limites da IA."
+  },
+  {
+    "id": "case-002",
+    "title": "Apoio à leitura de imagem radiológica",
+    "summary": "Ferramenta hipotética aponta achado suspeito em imagem médica descrita de forma textual.",
+    "description": "Caso sintético: descrição textual de radiografia fictícia com achado pulmonar suspeito. A IA sugere alta probabilidade de alteração. A turma deve avaliar validação, explicabilidade, risco de falso positivo/falso negativo e responsabilidade médica."
+  },
+  {
+    "id": "case-003",
+    "title": "Predição de risco em população vulnerável",
+    "summary": "Modelo hipotético estima risco de reinternação e pode afetar priorização de atendimento.",
+    "description": "Caso sintético: sistema usa idade, bairro, histórico e dados socioeconômicos para prever reinternação. A turma deve avaliar viés, discriminação indireta, minimização de dados e supervisão humana."
+  }
+]
