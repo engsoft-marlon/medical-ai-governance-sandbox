@@ -6,6 +6,22 @@ O objetivo é oferecer um ambiente simples para alunos e professores simularem d
 
 Este repositório deve começar apenas com dados sintéticos ou materiais públicos. Não inclua dados reais de pacientes, imagens identificáveis, prontuários, exames, dados biométricos ou imagens cadavéricas reais.
 
+## Demonstração rápida
+
+Vídeo demo: [assets/demo/medical_ai_governance_demo.mp4](assets/demo/medical_ai_governance_demo.mp4)
+No app, o vídeo também pode ser aberto pelo botão “Ver demonstração”.
+
+Para rodar localmente:
+
+```bash
+streamlit run app.py
+```
+
+## Exemplo de relatório gerado
+
+Relatório de exemplo: [reports/relatorio_20260707_104126.md](reports/relatorio_20260707_104126.md)
+No app, o relatório também pode ser aberto pelo botão “Ver relatório exemplo”.
+
 ## MVP
 
 O MVP recebe um caso clínico fictício e uma ferramenta de IA hipotética. O aluno responde a um checklist de governança e o sistema gera uma matriz de risco e um relatório final.

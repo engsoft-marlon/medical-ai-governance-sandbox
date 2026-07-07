@@ -8,6 +8,7 @@ st.set_page_config(page_title="Medical AI Governance Sandbox", layout="wide")
 
 DATA_PATH = Path("data/synthetic/cases.json")
 DEMO_VIDEO_PATH = Path("assets/demo/medical_ai_governance_demo.mp4")
+EXAMPLE_REPORT_PATH = Path("reports/relatorio_20260707_104126.md")
 
 QUESTIONS = [
     {
@@ -84,14 +85,47 @@ def reveal_next_question(current_index):
     )
 
 
+def toggle_demo_video():
+    st.session_state.show_demo_video = not st.session_state.show_demo_video
+
+
+def toggle_example_report():
+    st.session_state.show_example_report = not st.session_state.show_example_report
+
+
 st.title("Medical AI Governance Sandbox")
 st.caption("Protótipo didático para avaliação de governança, risco, LGPD, viés e supervisão humana em IA médica.")
 
-with st.expander("Vídeo de demonstração"):
+if "show_demo_video" not in st.session_state:
+    st.session_state.show_demo_video = False
+if "show_example_report" not in st.session_state:
+    st.session_state.show_example_report = False
+
+demo_col, report_col = st.columns(2)
+
+with demo_col:
+    st.button(
+        "Ocultar demonstração" if st.session_state.show_demo_video else "Ver demonstração",
+        on_click=toggle_demo_video,
+    )
+
+with report_col:
+    st.button(
+        "Ocultar relatório exemplo" if st.session_state.show_example_report else "Ver relatório exemplo",
+        on_click=toggle_example_report,
+    )
+
+if st.session_state.show_demo_video:
     if DEMO_VIDEO_PATH.exists():
         st.video(str(DEMO_VIDEO_PATH))
     else:
         st.info(f"Vídeo não encontrado em {DEMO_VIDEO_PATH}.")
+
+if st.session_state.show_example_report:
+    if EXAMPLE_REPORT_PATH.exists():
+        st.markdown(EXAMPLE_REPORT_PATH.read_text(encoding="utf-8"))
+    else:
+        st.info(f"Relatório de exemplo não encontrado em {EXAMPLE_REPORT_PATH}.")
 
 cases = json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
