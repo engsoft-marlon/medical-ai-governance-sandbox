@@ -7,9 +7,91 @@ import streamlit as st
 st.set_page_config(page_title="Medical AI Governance Sandbox", layout="wide")
 
 DATA_PATH = Path("data/synthetic/cases.json")
+DEMO_VIDEO_PATH = Path("assets/demo/medical_ai_governance_demo.mp4")
+
+QUESTIONS = [
+    {
+        "key": "q1",
+        "label": "Há dado pessoal ou dado sensível envolvido?",
+        "score_when_true": 2,
+        "score_when_false": 0,
+        "recommend_when": True,
+        "recommendation": "Tratar como operação envolvendo dado pessoal/sensível; aplicar minimização, segurança e finalidade.",
+    },
+    {
+        "key": "q2",
+        "label": "O caso envolve população vulnerável ou risco de viés?",
+        "score_when_true": 2,
+        "score_when_false": 0,
+        "recommend_when": True,
+        "recommendation": "Avaliar viés algorítmico e impacto em populações vulneráveis.",
+    },
+    {
+        "key": "q3",
+        "label": "A ferramenta de IA influencia diagnóstico, prognóstico, triagem ou conduta?",
+        "score_when_true": 3,
+        "score_when_false": 0,
+        "recommend_when": True,
+        "recommendation": "Exigir supervisão médica e impedir decisão automatizada sem revisão humana.",
+    },
+    {
+        "key": "q4",
+        "label": "A decisão final permanece sob responsabilidade médica humana?",
+        "score_when_true": 0,
+        "score_when_false": 3,
+        "recommend_when": False,
+        "recommendation": "Corrigir o fluxo: a decisão clínica final deve permanecer humana.",
+    },
+    {
+        "key": "q5",
+        "label": "O paciente seria informado de forma clara sobre o uso de IA?",
+        "score_when_true": 0,
+        "score_when_false": 2,
+        "recommend_when": False,
+        "recommendation": "Avaliar necessidade de comunicação clara ao paciente sobre o uso de IA.",
+    },
+    {
+        "key": "q6",
+        "label": "Há evidência de validação da ferramenta para o contexto pretendido?",
+        "score_when_true": 0,
+        "score_when_false": 3,
+        "recommend_when": False,
+        "recommendation": "Não usar clinicamente sem validação apropriada para o contexto.",
+    },
+    {
+        "key": "q7",
+        "label": "Há registro, rastreabilidade ou justificativa documentada da decisão?",
+        "score_when_true": 0,
+        "score_when_false": 2,
+        "recommend_when": False,
+        "recommendation": "Registrar justificativa, limitações e responsabilidade pela decisão.",
+    },
+    {
+        "key": "q8",
+        "label": "Os dados usados seriam anonimizados, minimizados ou adequadamente protegidos?",
+        "score_when_true": 0,
+        "score_when_false": 3,
+        "recommend_when": False,
+        "recommendation": "Rever proteção, anonimização, minimização e segurança dos dados.",
+    },
+]
+
+
+def reveal_next_question(current_index):
+    st.session_state.visible_questions = max(
+        st.session_state.visible_questions,
+        min(current_index + 2, len(QUESTIONS)),
+    )
+
 
 st.title("Medical AI Governance Sandbox")
 st.caption("Protótipo didático para avaliação de governança, risco, LGPD, viés e supervisão humana em IA médica.")
+
+with st.expander("Vídeo de demonstração"):
+    if DEMO_VIDEO_PATH.exists():
+        st.video(str(DEMO_VIDEO_PATH))
+    else:
+        st.info(f"Vídeo não encontrado em {DEMO_VIDEO_PATH}.")
 
 cases = json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
@@ -17,68 +99,79 @@ case_names = [c["title"] for c in cases]
 selected = st.selectbox("Escolha um caso sintético", case_names)
 case = next(c for c in cases if c["title"] == selected)
 
-st.header(case["title"])
-st.write(case["summary"])
+if "visible_questions" not in st.session_state:
+    st.session_state.visible_questions = 1
 
-with st.expander("Descrição completa"):
-    st.write(case["description"])
+left_col, right_col = st.columns([2, 1])
 
-st.subheader("Checklist de governança")
+with left_col:
+    st.header(case["title"])
+    st.write(case["summary"])
 
-q1 = st.checkbox("Há dado pessoal ou dado sensível envolvido?")
-q2 = st.checkbox("O caso envolve população vulnerável ou risco de viés?")
-q3 = st.checkbox("A ferramenta de IA influencia diagnóstico, prognóstico, triagem ou conduta?")
-q4 = st.checkbox("A decisão final permanece sob responsabilidade médica humana?")
-q5 = st.checkbox("O paciente seria informado de forma clara sobre o uso de IA?")
-q6 = st.checkbox("Há evidência de validação da ferramenta para o contexto pretendido?")
-q7 = st.checkbox("Há registro, rastreabilidade ou justificativa documentada da decisão?")
-q8 = st.checkbox("Os dados usados seriam anonimizados, minimizados ou adequadamente protegidos?")
+    with st.expander("Descrição completa"):
+        st.write(case["description"])
 
-risk_score = 0
-risk_score += 2 if q1 else 0
-risk_score += 2 if q2 else 0
-risk_score += 3 if q3 else 0
-risk_score += 0 if q4 else 3
-risk_score += 0 if q5 else 2
-risk_score += 0 if q6 else 3
-risk_score += 0 if q7 else 2
-risk_score += 0 if q8 else 3
+    st.subheader("Checklist de governança")
+    st.caption("Responda uma opção para revelar a próxima etapa do checklist.")
 
-if risk_score >= 12:
-    risk = "ALTO"
-elif risk_score >= 7:
-    risk = "MODERADO"
-else:
-    risk = "BAIXO"
+    for index, question in enumerate(QUESTIONS[: st.session_state.visible_questions]):
+        st.radio(
+            question["label"],
+            ["Sim", "Não"],
+            key=question["key"],
+            index=None,
+            on_change=reveal_next_question,
+            args=(index,),
+        )
 
-st.subheader("Resultado preliminar")
-st.metric("Classificação de risco", risk)
-st.write(f"Pontuação: {risk_score}")
+answers = {
+    question["key"]: st.session_state.get(question["key"]) == "Sim"
+    for question in QUESTIONS
+    if st.session_state.get(question["key"]) is not None
+}
+checklist_complete = len(answers) == len(QUESTIONS)
 
-recommendations = []
-if q1:
-    recommendations.append("Tratar como operação envolvendo dado pessoal/sensível; aplicar minimização, segurança e finalidade.")
-if q2:
-    recommendations.append("Avaliar viés algorítmico e impacto em populações vulneráveis.")
-if q3:
-    recommendations.append("Exigir supervisão médica e impedir decisão automatizada sem revisão humana.")
-if not q4:
-    recommendations.append("Corrigir o fluxo: a decisão clínica final deve permanecer humana.")
-if not q5:
-    recommendations.append("Avaliar necessidade de comunicação clara ao paciente sobre o uso de IA.")
-if not q6:
-    recommendations.append("Não usar clinicamente sem validação apropriada para o contexto.")
-if not q7:
-    recommendations.append("Registrar justificativa, limitações e responsabilidade pela decisão.")
-if not q8:
-    recommendations.append("Rever proteção, anonimização, minimização e segurança dos dados.")
+if checklist_complete:
+    risk_score = sum(
+        question["score_when_true"] if answers[question["key"]] else question["score_when_false"]
+        for question in QUESTIONS
+    )
 
-st.subheader("Recomendações")
-for item in recommendations:
-    st.markdown(f"- {item}")
+    if risk_score >= 12:
+        risk = "ALTO"
+    elif risk_score >= 7:
+        risk = "MODERADO"
+    else:
+        risk = "BAIXO"
 
-if st.button("Gerar relatório Markdown"):
-    report = f"""# Relatório de Governança — IA Médica
+    recommendations = [
+        question["recommendation"]
+        for question in QUESTIONS
+        if answers[question["key"]] is question["recommend_when"]
+    ]
+
+with right_col:
+    if not checklist_complete:
+        st.info("Responda ao checklist para gerar a avaliação preliminar.")
+    else:
+        st.subheader("Resultado preliminar")
+        if risk == "ALTO":
+            st.error("Risco alto")
+        elif risk == "MODERADO":
+            st.warning("Risco moderado")
+        else:
+            st.success("Risco baixo")
+
+        st.metric("Classificação de risco", risk)
+        st.write(f"Pontuação: {risk_score}")
+        st.progress(risk_score / 20)
+
+        st.subheader("Recomendações")
+        for item in recommendations:
+            st.markdown(f"- {item}")
+
+        if st.button("Gerar relatório Markdown"):
+            report = f"""# Relatório de Governança — IA Médica
 
 Data: {datetime.now().isoformat(timespec="seconds")}
 
@@ -97,13 +190,13 @@ Pontuação: {risk_score}
 ## Recomendações
 
 """
-    for item in recommendations:
-        report += f"- {item}\n"
+            for item in recommendations:
+                report += f"- {item}\n"
 
-    report += "\n## Observação\nEste relatório é didático e não substitui avaliação médica, jurídica, ética ou regulatória formal.\n"
+            report += "\n## Observação\nEste relatório é didático e não substitui avaliação médica, jurídica, ética ou regulatória formal.\n"
 
-    Path("reports").mkdir(exist_ok=True)
-    out = Path("reports") / f"relatorio_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
-    out.write_text(report, encoding="utf-8")
-    st.success(f"Relatório gerado em {out}")
-    st.download_button("Baixar relatório", report, file_name=out.name, mime="text/markdown")
+            Path("reports").mkdir(exist_ok=True)
+            out = Path("reports") / f"relatorio_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+            out.write_text(report, encoding="utf-8")
+            st.success(f"Relatório gerado em {out}")
+            st.download_button("Baixar relatório", report, file_name=out.name, mime="text/markdown")
